@@ -1,0 +1,321 @@
+.\" -*- nroff -*-
+.\"
+.\" zgsmplay - a real-time curses interface for playing gsm files.
+.\" Copyright (C) 1995-1996 Russell Marks.
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 2 of the License, or (at
+.\" your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful, but
+.\" WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License
+.\" along with this program; if not, write to the Free Software
+.\" Foundation, 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+.\"
+.\"
+.\" zgsmplay.1 - nroff -man source for zgsmplay man page.
+.\"
+.\"
+.TH ZGSMPLAY 1 "19th August, 1996" "Version 1.1" "Audio Tools"
+.\"
+.\"------------------------------------------------------------------
+.\"
+.SH NAME
+zgsmplay \- full-screen real-time GSM file player with file selector
+.\"
+.\"------------------------------------------------------------------
+.\"
+.SH SYNOPSIS
+.PD 0
+.BR zgsmplay " [ " -hrnS " ] [ "
+.B -f
+.IR start_frame " ] [ "
+.B -g
+.IR pseudostereo_gap " ] [ "
+.IR dirname " | " filename " | "
+.IR filename1 " ... " filenameN " ]"
+.P
+.PD 1
+.\"
+.\"------------------------------------------------------------------
+.\"
+.SH DESCRIPTION
+Zgsmplay plays GSM files as produced by
+.BR toast (1).
+GSM files are compressed sound files; the compression is lossy but
+makes the file consistently around 4.8 times smaller. (The exact ratio
+is 160:33 for 8-bit input and 320:33 for 16-bit input.) GSM
+compression is used by some mobile phones - I believe it's a European
+standard of some sort.
+.PP
+Zgsmplay provides a full-screen interface which lets you move around
+the GSM sample, and also a file selector to choose which file(s) to
+play. The file selector is based on the one in
+.BR zgv (1).
+.PP
+If you have a stereo soundcard, zgsmplay can also play using the
+pseudo-stereo technique as found in
+.BR sod2 (1),
+with the option
+.RI ` -S '.
+This is admittedly fake stereo, but for music GSMs (at least) it tends
+to sound an awful lot better than mono does.
+.PP
+.\"
+.\"------------------------------------------------------------------
+.\"
+.SH OPTIONS
+.TP
+.I -f
+specify GSM frame to start from. This can be useful when editing
+sections from a very large GSM file with dd, so you can resume playing
+at the point you stopped before editing. At 8kHz, a GSM frame lasts
+20ms.
+.TP
+.I -g
+sets pseudo-stereo gap as used when
+.I -S
+is specified. The units are number of samples to delay at 22kHz; this
+is scaled accordingly. The default is 250. More than about 500 results
+in a noticeable delay, which quickly gets annoying; less than about
+200 gives increasingly less and less of a stereo effect. The maximum
+allowed is 1024. Note that different values cause different sounds to
+phase in and out on both channels, so choose with care!
+.TP
+.I -h
+display a list of options and a terse description of what the options
+do.
+.TP
+.I -n
+disable use of snd_frag. This makes sound less likely to break up on a
+heavily loaded machine, but means zgsmplay will take several seconds
+to respond to keypresses.
+.TP
+.I -r
+enable auto-repeat mode, where a file or series of files to be played
+repeats on ending.
+.TP
+.I -S
+enables pseudo-stereo. This gives a `wider' feel to the sound, but
+makes more demand on the CPU. It works by using a very tight (11ms)
+stereo delay and applying this in the way most "bass boost" circuits
+work, which results in a weird kind of spatial stereo. It particularly
+affects low frequency sounds, which tend to go in and out of phase
+between the ears, so to speak. Thanks to Graham Richards for pointing
+this stereo effect out to me.
+.TP
+.I filename
+makes zgsmplay auto-load the file, and exit when you exit from playing
+the sample. This also makes it possible to play single files without
+the extension `.gsm'.
+.TP
+.I dirname
+causes the program to start with
+.I dirname
+as the current directory for the file selector. (What really happens
+is that whenever a
+.I filename
+or
+.I dirname
+is specified on the command line, the named file is tested to see if
+it is a directory, and the according action is taken.)
+.TP
+.IR filename1 " ... " filenameN
+causes zgsmplay to play each file in order. This is useful for things
+like \`zgsmplay ~/samples/*.gsm'.
+.PD 1
+.PP
+.\"
+.\"------------------------------------------------------------------
+.\"
+.SH KEYS
+The keys are mostly the same as zgv uses; if you know how to use that,
+you already know most of the controls for zgsmplay.
+.PP
+The keys when using the file selection screen are as follows:
+.TP
+.PD 0
+.I Esc
+exit zgsmplay
+.TP
+.I x
+same as above
+.TP
+.I k
+move the selection pointer up
+.TP
+.I j
+move the selection pointer down
+.TP
+.I h
+move the selection pointer left
+.TP
+.I l
+move the selection pointer right
+.TP
+.IR Home " or " Ctrl-A
+move to the start of the directory listing
+.TP
+.IR End " or " Ctrl-E
+move to the end of the directory listing
+.TP
+.IR PgUp " or " Ctrl-U
+move back (almost) a page in the directory listing
+.TP
+.IR PgDn " or " Ctrl-V
+move forward (almost) a page in the directory listing
+.TP
+.I Enter
+plays the sample, or changes to the directory
+.TP
+.IR Ctrl-R " or " Ctrl-L
+rescan the current directory, and redisplay the screen.
+.\"
+.\" XXX not listing delete yet
+.\" XXX [960223] what the hell does the above mean? :-/
+.\" [960519] well, there aren't any message boxes yet, so delete
+.\" is disabled. :-)
+.\"
+.TP
+.I t
+tags a sample.
+.TP
+.I T
+tags all samples in the current directory.
+.TP
+.IR n " or " u
+untags a sample.
+.TP
+.IR N " or " U
+untags all samples in the current directory.
+.TP
+.I Space
+toggle whether a sample is tagged or not.
+.TP
+.I Tab
+plays each of the tagged samples in turn. Pressing
+.I Esc
+will abort this playback.
+.PD 1
+.PP
+On a VT100 or compatible terminal, the cursor keys can also be used to
+move the pointer. In practice, they are unlikely to be recognised
+other than on the console or in an xterm. Note that
+.IR PgUp "/" Ctrl-U " and " PgDn "/" Ctrl-V
+actually move the pointer back/forward (nearly) a page rather than the
+files listed back/forward, which will probably seem a little odd.
+.PP
+The keys used when playing a sample are as follows:
+.TP
+.PD 0
+.I Esc
+returns to file selection screen
+.TP
+.I x
+same as above
+.TP
+.I p
+if playing, stop (`pause'); if stopped (`paused'), start playing again
+.TP
+.I j
+skip backward 1% of the sample
+.TP
+.I k
+skip forward 1% of the sample
+.TP
+.I h
+skip backward 15 seconds
+.TP
+.I l
+skip forward 15 seconds
+.TP
+.I r
+rewinds to the beginning of the sample
+.TP
+.I R
+toggles auto-repeat mode
+.TP
+.IR Ctrl "-" N
+plays previous sample in directory
+.TP
+.IR Ctrl "-" P
+plays next sample in directory
+.TP
+.I Backspace
+plays previous sample in directory; during playback of tagged samples,
+skips to next file without waiting for current one to finish
+.TP
+.I Enter
+plays next sample in directory; during playback of tagged samples,
+skips to next file without waiting for current one to finish
+.TP
+.I Space
+toggle whether this sample is tagged or not, then play next sample in
+directory; during playback of tagged samples, skips to next sample
+without waiting for current one to finish
+.PD 1
+.PP
+The cursor keys act like the
+.RI ` h "', `" j "', `" k "', `" l '
+keys.
+.PP
+.\"
+.\"------------------------------------------------------------------
+.\"
+.SH BUGS
+Starting it in or on a directory which you do not have permission to
+read will result in a null list of files. You'll have to just press
+.I Esc
+to exit and start it again.
+.PP
+Zgsmplay can only (correctly) handle files of up to just over 65Mb;
+that's 11.4 hours of 8kHz GSM. Zgsmplay should be able to
+.I play
+larger files, up to 2Gb (two weeks) in fact, and should allow
+navigation around them, but the position-in-file display will be
+wrong. Also, unless the `APPROX_RATIO' option was disabled when
+compiling, the position-in-file display will always be wrong by
+0.05%.
+.PP
+16-bit playback isn't yet supported, which loses a few bits' accuracy.
+Personally, I'm not too worried about this, so zgsmplay will probably
+stick with 8-bit playback.
+.PP
+Pseudo-stereo can easily distort GSMs recorded at or near maximum
+volume. This isn't usually too much of a problem, but some people
+might not like it, so, fair warning. :-)
+.PP
+Zgsmplay does not support playback at speeds other than 8kHz. This is
+largely because GSM assumes (or seems to) 8kHz. Certainly it sounds
+terrible at other speeds.
+.PP
+In pseudo-stereo mode, should the output break up due to high CPU load
+for whatever reason, the stereo channels seem to switch on my machine
+at least. (This is probably due to Linux's SB driver, and may not
+apply to other situations.) If you have this problem, pausing then
+unpausing seems to reverse the channels again. Mind you, it's only
+fake stereo, so maybe it doesn't matter that much. :-)
+.PP
+.\"
+.\"------------------------------------------------------------------
+.\"
+.SH ACKNOWLEDGEMENTS
+Zgsmplay uses Jutta Degener and Carsten Bormann's free GSM library to
+decompress the GSM files.
+.PP
+.\"
+.\"------------------------------------------------------------------
+.\"
+.SH AUTHOR
+Russell Marks.
+.PP
+.\"
+.\"------------------------------------------------------------------
+.\"
+.SH SEE ALSO
+.BR toast "(1), " zgv "(1)"

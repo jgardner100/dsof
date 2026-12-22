@@ -1,0 +1,244 @@
+<HTML>
+<HEAD>
+<TITLE>gcc and Newton HOWTO ( 7-Apr-1998)</TITLE>
+<!-- Created by: Vladimir Vukicevic,  6-Apr-1998 -->
+<!-- Changed by: Vladimir Vukicevic,  7-Apr-1998 -->
+
+
+</HEAD>
+<BODY>
+<H1>gcc and Newton HOWTO</H1>
+
+<STRONG>The gcc tools for the Newton, as described here, are
+<EM>not</EM> for general usage. The build process described here is
+very technical, and requires you to be able to whip out text
+processing scripts on demand (hopefully in perl, but if you prefer
+sed/awk, knock yourself out :-). Sometime soon hopefully I or someone
+will make a simple-to-install package, when all this comes
+together.</STRONG> <P>
+
+<EM>Note: This document is written from a UNIX point of view. You
+should be able to follow the instructions verbatim under Windows NT/95
+if you have something like cygwin32 installed.</EM> <P>
+
+<H2>Building and installing</H2>
+
+First, obtain <STRONG>gcc-2.8.1.tar.gz</STRONG> and
+<STRONG>binutils-2.8.1.tar.gz</STRONG> from your favorite GNU
+mirror. Build and install binutils first, and use the following options for
+configure. Add other options such as --prefix per your site
+configuration. <P>
+
+<UL>
+<LI> <STRONG>binutils:</STRONG> ./configure --target=arm-coff
+<LI> <STRONG>gcc:</STRONG> ./configure --target=arm-coff --with-gnu-ld
+--with-gnu-as
+</UL>
+
+When building gcc, don't bother to build objc; chances are it'll
+probably crash on the objc lib build in any case. <P>
+
+You're also going to need to have perl installed on your system, and
+then the following tools and files: <P>
+
+<UL>
+<LI> <A HREF="buildsof.c">buildsof.c</A>
+<LI> <A HREF="dumpsof.c">dumpsof.c</A>
+<LI> <A HREF="buildnctmain">buildnctmain</A>
+<LI> build_ntm_sof -- <EM>Not available yet; get <A HREF="demos_ntm.sof">demos_ntm.sof</A> and modify it accordingly (used with buildsof).</EM>
+<LI> <A HREF="NTM.l">NTM.l</A> -- gld linker script file
+<LI> <A HREF="Makefile">Makefile</A>
+</UL>
+
+<H2>Setting up a Newton include tree</H2>
+
+Basically, copy the entire "Includes" folder from the NCT_folder in
+the C++ Tools archive. Better yet, merge it with the includes from the
+PCMCIA DDK -- the DDK includes more include files, and you can
+theoretically then also develop drivers (only theoretically for now
+:-). <P>
+
+Two things you need to do then. First, translate from Mac-style text
+files into Unix-style files by executing in the includes directory (in
+a sh-compatible shell) <STRONG>for f in `find . -name '*.h'
+-print`; do echo $f; tr '\r' '\n' &lt; $f &gt; q; mv q $f;
+done</STRONG>. <P>
+
+Then, you need to make links from the includes to all-lowercase
+filenames. This is necessary because Apple is often sloppy, and some
+files refer to "newtonscript.h", for example. In each directory, do
+<STRONG>for f in *.h; do ln -s $f `echo $f | tr '[A-Z]' '[a-z]'`;
+done</STRONG>. Or, go through and fix all the includes (I think there's
+only a few isolated cases of this). <P>
+
+<H2>Creating a g++-compatible NewtonInterfaceLib.o</H2>
+
+<EM>I provide this information, and specifically do not provide a
+pre-compiled g++-compatible NewtonInterfaceLib.o, because it would be
+in violation of Apple's license agreement. If Apple would give me
+permission, or even simply state that they would not care if I posted
+a prebuilt NewtonInterfaceLib.o for g++, I will do so.</EM> <P>
+
+Creating a g++-compatible NewtonInterfaceLib.o is fairly difficult to
+do. The basic problem is that g++ mangles C++ names differently from
+the Norcroft/Newton ARM C++ compiler. According to GNU, they mangle
+names differently (as opposed to the standard C++ Reference Manual
+suggested mangling) as a first warning that C++ objects built with
+different compilers aren't necessarily compatible. Bah. <P>
+
+The basic procedure is this. With a suitable tool for decoding
+AOF-format files, such as the one provided with the C++ tools, or
+decaof from the ARM toolkit, generate a disassembly of
+NewtonInterfaceLib with the <EM>mangled</EM> names. Then, write a perl
+script to parse that output. Each function will contain an
+instruction, "LDR PC, #4", immediately followed by the address of the
+actual function, which will be 0x0018000 or higher. Note that some
+functions in NewtonInterfaceLib.o are actually implemented there, as
+opposed to being calls into ROM -- ignore these for now; just delete
+them from the output dump file. Generate two files, one which contains
+the mangled function name, one per line, and the other which contains
+the address of the corresponding function.  Then, take the file with
+the mangled names and pipe it through <STRONG>arm-coff-c++filt -t
+arm</STRONG> that was built as part of your gcc build. This will give
+you a file containing unmangled names. <P>
+
+At this point, you have two options. The first option would be to
+figure out what function to call in gcc to mangle function names into
+the g++ format. I did not follow this route. The other option is to
+build a dummy C++ file containing dummy functions with the unmangled
+names, and then compiling that into assembly with g++. You will have
+to do use a dummy return argument for each function, say, long, and
+then include every single newton include file at the top. Then, when
+the compiler complains about incorrect return types, write a perl
+script to parse the error output and put in the correct return
+types. Generate assembly using gcc -S. Then you extract the
+corresponding g++-mangled function names. Hopefully now you will have
+a file with g++-mangled function names that corresponds 1:1 to the
+file of ROM entry addresses that was generated earlier. Take both, and
+generate a gnu as file. The file should look like this: <P>
+
+<PRE>
+<CODE>
+.text
+	.align 0
+	.global MyMangledFunctionName__F6RefVar
+MyMangledFunctionName__F6RefVar:
+	.word 0xe51ff004
+	.word THE_ADDRESS_OF_THE_MANGLED_FUNCTION
+</CODE>
+</PRE>
+
+Repeat the last 4 lines for each function. The first .word is the "ldr
+pc, #4" instruction, the second word is the address of the actual
+function. Don't try to write the ldr instruction in directly, because
+as will try to generate relocation information, and will do an
+indirect access on the argument, causing you unnecessary grief and
+pain. <P>
+
+At this point, you have a NewtonInterfaceLib.s file that you should be
+able to assemble using <STRONG>arm-coff-as -EB -o NewtonInterfaceLib.o
+NewtonInterfaceLib.s</STRONG>. <P>
+
+<H2>Setting up your build environment</H2>
+
+The Makefile that I use for building is available
+<A HREF="Makefile">here</A>. In a nutshell, here are the various
+commands and the argument strings that I use: <P>
+
+<UL>
+<LI> <STRONG>arm-coff-gcc:</STRONG> -mbig-endian -nostdinc -mcpu=arm6
+-mapcs32 -DforARM
+<LI> <STRONG>arm-coff-as:</STRONG> -EB
+<LI> <STRONG>arm-coff-ld:</STRONG> -Ttext 0 -EB -t NTM.l --entry
+NCTBuildMain --oformat coff-arm-big
+<LI> <STRONG>arm-coff-objcopy:</STRONG> --strip-all
+--input-target=coff-arm-big --output-target=binary
+</UL>
+
+The link script referred to in the arm-coff-ld line,
+<A HREF="NTM.l">NTM.l</A>, is the following: <P>
+
+<PRE><CODE>
+SECTIONS {
+	.text : { *(.text) *(.data) *(.rdata) }
+}
+</CODE></PRE>
+
+Because the format of a native code frame is such that everything has
+to be contained in a single section, this link script tells the linker
+to do that on output. <P>
+
+<H3>Test run</H3>
+
+Here's a very simle test example. Make the following files:
+<P>
+
+<A HREF="Test.cp">Test.cp</A>:<P>
+
+<PRE><CODE>
+extern "C" unsigned long ReturnInt (unsigned long rcvr)
+{
+	return (500 &lt;&lt; 2);
+}
+</CODE></PRE>
+
+<A HREF="Test.exp">Test.exp</A>:<P>
+
+<PRE><CODE>
+Test
+ReturnInt
+</CODE></PRE>
+
+With all the other tools built and installed and in the path, and the
+Makefile present in the current directory, type <STRONG>make
+Test.bin</STRONG>. You should get output from make similar to this: <P>
+
+<EM>Note: if ld complains about not being able to find nil4.o, simply
+remove that from your link line. nil4.o is my gcc version of
+NewtonInterfaceLib.o, and unless you've built it, you won't have
+it. It's not necessary for this example.</EM> <P>
+
+<PRE><CODE>
+buildnctmain Test.exp Test.exp.a
+Building NCTMain for module: 'Test'
+arm-coff-as -EB -o Test.expo Test.exp.a
+arm-coff-gcc -c -mbig-endian -nostdinc -mcpu=arm6 -mapcs-32 -DforARM -I/d3/arm/nroot/include -I/d3/arm/nroot/include/Frames -I/d3/arm/nroot/include/CLibrary -I/d3/arm/nroot/include/Utilities Test.cp
+arm-coff-ld -Ttext 0 -EB -t NTM.l --entry NCTBuildMain --oformat coff-arm-big -r -Map Test.map -o Test.coff Test.expo Test.o nil4.o
+arm-coff-ld: mode armcoff
+Test.expo
+Test.o
+nil4.o
+arm-coff-objcopy --strip-all --input-target=coff-arm-big --output-target=binary Test.coff Test.bin
+rm Test.o Test.expo Test.coff
+</CODE></PRE>
+
+The resulting Test.bin file can be converted to a test.ntm file by the
+use of buildsof and the <A HREF="test_ntm.sof">test_ntm.sof</A>
+script (too long to include listing here), by executing
+<STRONG>buildsof test_ntm.sof test.ntm</STRONG>. <P>
+
+The resulting test.ntm file is ready to be included in a MacNTK or
+WinNTK project; make an evaluate slot, in some frame in one of your
+layouts (call it "DemoInt" for this example) and put 'Test.ReturnInt'
+in it. Then, in some function (or even just in the inspector), use
+<STRONG>x := call DemoInt with ();</STRONG> and x will have the value
+of 500! Exciting, isn't it? <P>
+
+<H3>What now?</H3>
+
+Nothing, unless one of three things happens (in order of preference):
+Apple releases the unreleased WinNTK 1.6.2 that has the byteorder bugs
+fixed for relocation slots; I teach gcc how to generate
+position-independent code on the ARM; or I write a tool which will
+take a finished relocation-less .pkg file and massage the correct
+relocation information into it (highly difficult). Of course, anyone
+else who wants to is more than welcome to tackle any of these
+problems. <P>
+
+<HR>
+<ADDRESS>Vladimir Vukicevic
+<A HREF="mailto:vladimir@intrepid.com">&lt;vladimir@intrepid.com&gt;</A>
+</ADDRESS>
+
+</BODY>
+</HTML>

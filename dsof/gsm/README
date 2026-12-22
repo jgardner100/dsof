@@ -1,0 +1,75 @@
+Zgsmplay - a real-time curses interface for playing GSM files.
+Copyright (C) 1995-1996 Russell Marks.
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or (at
+your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+
+
+Description
+-----------
+
+Zgsmplay plays GSM files as produced by `toast'. GSM files are
+compressed sound files; the compression is lossy but makes the file
+consistently around 4.8 times smaller. (The exact ratio is 160:33 for
+8-bit input and 320:33 for 16-bit input.) GSM compression is used by
+some mobile phones - I believe it's a European standard of some sort.
+
+To put the compression into perspective - you can fit 15 minutes of
+GSM'd 8kHz sample onto a 1.4Mb floppy. Put another way, it's 6Mb *per
+hour*. If you don't use GSM, you should. :-)
+
+Zgsmplay provides a full-screen interface which lets you move around
+the GSM sample, and also a file selector to choose which file(s) to
+play. The file selector is based on the one in `zgv'.
+
+If you have a stereo soundcard, zgsmplay can also play using the
+pseudo-stereo technique as found in `sod2', with the option `-S'. This
+is admittedly fake stereo, but for music GSMs (at least) it tends to
+sound an awful lot better than mono does.
+
+
+Compiling
+---------
+
+Zgsmplay uses Jutta Degener and Carsten Bormann's free GSM library to
+decompress the GSM files. A copy of that is provided here; do `make -C
+gsm-1.0-pl7 lib/libgsm.a' to compile it. (You must compile it before
+compiling zgsmplay itself.) If you don't already have a copy of the
+`toast' program bundled with the library, which converts more normal
+sample formats to/from GSM, you may want to compile and install that
+too.
+
+When you've compiled the library, check the Makefile here, then do
+`make' and (as root) `make install'.
+
+
+Contacting me
+-------------
+
+No email address at the moment I'm afraid. :-(
+
+Postal address:
+		Russell Marks,
+		3 Rapley Close,
+		Camberley,
+		Surrey,
+		GU15 4ER,
+		United Kingdom.
+
+If you insist on abbreviating my name, please use "R. J. Marks".
+
+
+Share and enjoy!
+
+-Rus.

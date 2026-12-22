@@ -1,0 +1,172 @@
+frame: {
+    (fVersionUpper:1)
+    (fVersionLower:1)
+    (fApplication:NIL)
+    (fTarget:    frame: {
+        (class:Soups:Soup Transport:SBM)
+        (indexes:[         frame: {
+            (type:string)
+            (path:fBookmark)
+            (index:201328604)
+            (structure:slot)
+        }
+,         frame: {
+            frame: {
+                (type:string)
+                (path:fBookmark)
+                (index:201328604)
+                (structure:slot)
+            }
+            (:structure)
+            (type:sorton)
+            (path:201328605)
+            (index:fBookmark)
+        }
+] )
+        (value:        frame: {
+            (soup:'Bookmarks:Lunaware')
+            (store:27672513)
+        }
+)
+        (entries:large binary: 
+large_binary_start
+compressed=no
+data len=1203
+name len=17 'TLZStoreCompander'
+param len=0 ''
+flattened=yes
+        frame: {
+            (fURLs:[             frame: {
+                (fURL:                frame: {
+                    (fFile:'')
+                    (fType:http)
+                    (fPath:[ ] )
+                    (fHostname:'www.lunatech.com')
+                }
+)
+            }
+] )
+            (sorton:'Lunatech')
+            (labels:News)
+            (fBookmark:path)
+            (_uniqueID:32)
+            (_modTime:49719540)
+        }
+[         frame: {
+            (fURL:            frame: {
+                (fType:inethttp)
+                (fWhat:about)
+            }
+)
+        }
+,         frame: {
+            (class:            frame: {
+                (value:infoFrame)
+                (entries:authentication)
+            }
+)
+        }
+,         frame: {
+            (class:            frame: {
+                (value:infoFrame)
+                (entries:cache)
+            }
+)
+        }
+,         frame: {
+            (class:            frame: {
+                (value:infoFrame)
+                (entries:cookies)
+            }
+)
+        }
+] 'About Browser'3549694022[         frame: {
+            (fURL:            frame: {
+                (fFile:'')
+                (fType:http)
+                (fPath:[ 'Shakespeare', 'simple-works.html'] )
+                (fHostname:'the-tech.mit.edu')
+            }
+)
+        }
+] 'Shakespeare'3749694022[         frame: {
+            (fURL:            frame: {
+                (fFile:'')
+                (fType:http)
+                (fPath:[ ] )
+                (fHostname:'www.whitehouse.gov')
+            }
+)
+        }
+] 'Whitehouse'4249719540[         frame: {
+            (fURL:            frame: {
+                (fFile:'')
+                (fType:http)
+                (fPath:[ ] )
+                (fHostname:'www.yahoo.com')
+            }
+)
+        }
+] 'Yahoo!'4449719540[         frame: {
+            (fURL:            frame: {
+                (fFile:'')
+                (fType:http)
+                (fPath:[ ] )
+                (fHostname:'www.pencomputing.com')
+            }
+)
+        }
+] 'Pen Computing'4649719540large_binary_end
+)
+        (infoFrame:        frame: {
+            (soupDef:            frame: {
+                (ownerApp:Bookmarks:Lunaware)
+                (userDescr:'The soup for Bookmarks')
+                (class:[                 frame: {
+                    frame: {
+                        (type:string)
+                        (path:fBookmark)
+                        (index:201328604)
+                        (structure:slot)
+                    }
+                    (:structure)
+                    (type:string)
+                    (index:fBookmark)
+                }
+,                 frame: {
+                    frame: {
+                        (type:string)
+                        (path:fBookmark)
+                        (index:201328604)
+                        (structure:slot)
+                    }
+                    (:structure)
+                    (type:                    frame: {
+                        frame: {
+                            (type:string)
+                            (path:fBookmark)
+                            (index:201328604)
+                            (structure:slot)
+                        }
+                        (:structure)
+                        (type:sorton)
+                        (path:201328605)
+                        (index:fBookmark)
+                    }
+)
+                    (index:fBookmark)
+                }
+] )
+                (name:'Bookmarks:Lunaware')
+                (userName:'Bookmarks')
+            }
+)
+            (NCKLastBackupTime:49677630)
+        }
+)
+        (version:100)
+        (sizes:[ 186, 201, 242, 194, 176, 204] )
+    }
+)
+    (fTitle:'Soup Bookmarks:Lunaware')
+}

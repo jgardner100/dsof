@@ -1,0 +1,49 @@
+Mon Oct 21 01:49:40 1996  Russell Marks  <rus@lifeson>
+
+	* Version 1.1.
+
+	* zgsmplay.c: removed "support" for speeds higher than 8kHz. It
+	was far too unpleasant and GSM isn't designed for anything other
+	than 8kHz.
+
+Mon Aug 19 22:48:20 1996  Russell Marks  <rus@lifeson>
+
+	* zgsmplay.c: added pseudo-stereo, like in sod2. (Nicked it from
+	that, in fact. :-)) This is soooo much better than mono,
+	especially when playing music. Also removed switching to /dev/pcsp
+	when /dev/dsp was in use. I don't think it's as useful as it
+	initially seemed, and it was pretty annoying at times.
+
+Sun May 19 18:55:10 1996  Russell Marks  <rus@lifeson>
+
+	* zgsmplay.c: made it use unsigned ints for the file position
+ 	display stuff, which doubles the size of file it can handle
+ 	correctly. Also added an 'APPROX_RATIO' option in the Makefile
+	(on by default), which doubles it again (and more) at the cost of
+ 	less accurate time display. (It gets up to 20 seconds out in the
+ 	worst case, a 65Mb file.)
+
+	* zgsmplay.c: put the 1/100th-sec stuff (which isn't pointless for
+	short files!) back in, but this is now only used when the file is
+	less than an hour long.
+
+Sat May 18 01:30:10 1996  Russell Marks  <rus@lifeson>
+
+	* zgsmplay.c: dropped all the 1/100th-sec stuff (which was pretty
+ 	pointless anyway), so now it copes with files up to 13 megs (over
+ 	two hours) before the display goes funny.
+
+Fri Feb 23 18:39:09 1996  Russell Marks  <rus@lifeson>
+
+	* zgsmplay.c: if can't write to /dev/dsp, try /dev/pcsp before
+	giving up. Added '-f' to set frame to start from.
+
+Sat Dec  2 15:29:00 1995  Russell Marks  <rus@lifeson>
+
+	* Multiplay from cmdline.
+
+	* Added file selector.
+
+Sat Dec  2 03:37:57 1995  Russell Marks  <rus@lifeson>
+
+	* Version 1.0.
